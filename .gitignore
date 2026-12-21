@@ -1,0 +1,10 @@
+/target
+/dist
+device-agent/build/
+*.log
+*.jpg
+*.png
+*.webp
+*.tmp
+.DS_Store
+Thumbs.db
