@@ -1,0 +1,622 @@
+{
+  "serial": "10AFA20AJT0027X",
+  "iterations": 30,
+  "dir_iterations": 30,
+  "measurement_order": "old/new alternate every iteration; ui-tree rows measured in separate phases (stock UiAutomation exclusive)",
+  "adb_version": "Android Debug Bridge version 1.0.41",
+  "fast_adb_version": "0.1.0",
+  "device_model": "V2502DA",
+  "android_version": "17",
+  "sdk_int": 37,
+  "resolution": "1260x2800",
+  "rows": [
+    {
+      "operation": "devices -l",
+      "adb": {
+        "min_ms": 22.11,
+        "avg_ms": 23.86,
+        "p50_ms": 23.47,
+        "p95_ms": 24.97,
+        "last_size": 341,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 0.86,
+        "avg_ms": 1.93,
+        "p50_ms": 1.23,
+        "p95_ms": 11.94,
+        "last_size": 659,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 60.75,
+        "avg_ms": 62.49,
+        "p50_ms": 62.5,
+        "p95_ms": 63.88,
+        "last_size": 335,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 12.36,
+      "speedup_cli_vs_adb": 0.38,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "get-state",
+      "adb": {
+        "min_ms": 22.95,
+        "avg_ms": 24.86,
+        "p50_ms": 24.21,
+        "p95_ms": 28.03,
+        "last_size": 8,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 0.82,
+        "avg_ms": 1.47,
+        "p50_ms": 1.15,
+        "p95_ms": 1.73,
+        "last_size": 6,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 14.86,
+        "avg_ms": 17.06,
+        "p50_ms": 16.92,
+        "p95_ms": 19.05,
+        "last_size": 7,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 16.91,
+      "speedup_cli_vs_adb": 1.46,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "get-serialno",
+      "adb": {
+        "min_ms": 22.73,
+        "avg_ms": 26.59,
+        "p50_ms": 25.23,
+        "p95_ms": 32.33,
+        "last_size": 17,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 0.34,
+        "avg_ms": 0.54,
+        "p50_ms": 0.52,
+        "p95_ms": 0.78,
+        "last_size": 15,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 13.67,
+        "avg_ms": 15.52,
+        "p50_ms": 15.33,
+        "p95_ms": 17.15,
+        "last_size": 16,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 49.24,
+      "speedup_cli_vs_adb": 1.71,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "shell (echo ok)",
+      "adb": {
+        "min_ms": 35.78,
+        "avg_ms": 40.09,
+        "p50_ms": 38.97,
+        "p95_ms": 47.61,
+        "last_size": 4,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 10.35,
+        "avg_ms": 16.02,
+        "p50_ms": 15.25,
+        "p95_ms": 25.78,
+        "last_size": 3,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 28.78,
+        "avg_ms": 35.66,
+        "p50_ms": 34.05,
+        "p95_ms": 43.18,
+        "last_size": 3,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 2.5,
+      "speedup_cli_vs_adb": 1.12,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "exec-out (id)",
+      "adb": {
+        "min_ms": 39.45,
+        "avg_ms": 47.4,
+        "p50_ms": 47.13,
+        "p95_ms": 51.84,
+        "last_size": 276,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 18.8,
+        "avg_ms": 21.85,
+        "p50_ms": 21.38,
+        "p95_ms": 24.49,
+        "last_size": 276,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 34.37,
+        "avg_ms": 40.03,
+        "p50_ms": 38.27,
+        "p95_ms": 52.71,
+        "last_size": 276,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 2.17,
+      "speedup_cli_vs_adb": 1.18,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "forward + remove",
+      "adb": {
+        "min_ms": 46.46,
+        "avg_ms": 55.48,
+        "p50_ms": 54.16,
+        "p95_ms": 67.13,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 1.15,
+        "avg_ms": 1.73,
+        "p50_ms": 1.7,
+        "p95_ms": 2.34,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 29.29,
+        "avg_ms": 32.26,
+        "p50_ms": 31.65,
+        "p95_ms": 38.7,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 32.07,
+      "speedup_cli_vs_adb": 1.72,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "reverse + remove",
+      "adb": {
+        "min_ms": 51.04,
+        "avg_ms": 53.47,
+        "p50_ms": 53.24,
+        "p95_ms": 56.07,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 3.07,
+        "avg_ms": 5.23,
+        "p50_ms": 4.99,
+        "p95_ms": 7.1,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 32.74,
+        "avg_ms": 37.22,
+        "p50_ms": 36.32,
+        "p95_ms": 45.77,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 10.22,
+      "speedup_cli_vs_adb": 1.44,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "logcat -d -t 50",
+      "adb": {
+        "min_ms": 139.08,
+        "avg_ms": 149.58,
+        "p50_ms": 147.98,
+        "p95_ms": 164.64,
+        "last_size": 297,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 110.03,
+        "avg_ms": 120.46,
+        "p50_ms": 120.67,
+        "p95_ms": 128.61,
+        "last_size": 826,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 129.27,
+        "avg_ms": 140.86,
+        "p50_ms": 140.86,
+        "p95_ms": 150.39,
+        "last_size": 294,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 1.24,
+      "speedup_cli_vs_adb": 1.06,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "screenshot (PNG full)",
+      "adb": {
+        "min_ms": 234.08,
+        "avg_ms": 278.39,
+        "p50_ms": 278.67,
+        "p95_ms": 298.67,
+        "last_size": 243754,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 128.93,
+        "avg_ms": 152.05,
+        "p50_ms": 154.82,
+        "p95_ms": 162.54,
+        "last_size": 219530,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 162.54,
+        "avg_ms": 173.7,
+        "p50_ms": 173.5,
+        "p95_ms": 181.38,
+        "last_size": 218772,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 1.83,
+      "speedup_cli_vs_adb": 1.6,
+      "same_output": true,
+      "interleaved": true,
+      "note": "same output: full PNG"
+    },
+    {
+      "operation": "screenshot (JPEG 1024w)",
+      "adb": {
+        "min_ms": 373.35,
+        "avg_ms": 408.6,
+        "p50_ms": 406.31,
+        "p95_ms": 437.52,
+        "last_size": 158950,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 49.52,
+        "avg_ms": 69.03,
+        "p50_ms": 70.12,
+        "p95_ms": 86.32,
+        "last_size": 114481,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 69.19,
+        "avg_ms": 90.2,
+        "p50_ms": 88.79,
+        "p95_ms": 110.83,
+        "last_size": 114445,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 5.92,
+      "speedup_cli_vs_adb": 4.53,
+      "same_output": true,
+      "interleaved": true,
+      "note": "adb: PNG + local resize/JPEG q80; fast: JPEG q80 1024w"
+    },
+    {
+      "operation": "ui-tree (XML full)",
+      "adb": {
+        "min_ms": 2073.86,
+        "avg_ms": 2122.99,
+        "p50_ms": 2112.84,
+        "p95_ms": 2151.19,
+        "last_size": 36611,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 6.34,
+        "avg_ms": 8.95,
+        "p50_ms": 7.72,
+        "p95_ms": 9.98,
+        "last_size": 53521,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 24.2,
+        "avg_ms": 28.51,
+        "p50_ms": 27.98,
+        "p95_ms": 35.79,
+        "last_size": 53522,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 237.21,
+      "speedup_cli_vs_adb": 74.46,
+      "same_output": true,
+      "interleaved": false,
+      "note": "same output: full XML; separate phases because stock UiAutomation is exclusive"
+    },
+    {
+      "operation": "ui-tree (compact)",
+      "adb": {
+        "min_ms": 2073.86,
+        "avg_ms": 2122.99,
+        "p50_ms": 2112.84,
+        "p95_ms": 2151.19,
+        "last_size": 36611,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 3.74,
+        "avg_ms": 6.24,
+        "p50_ms": 4.63,
+        "p95_ms": 5.65,
+        "last_size": 5500,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 23.28,
+        "avg_ms": 36.77,
+        "p50_ms": 28.67,
+        "p95_ms": 111.68,
+        "last_size": 5537,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 340.22,
+      "speedup_cli_vs_adb": 57.74,
+      "same_output": false,
+      "interleaved": false,
+      "note": "optimized output: fast compact tree vs adb full XML"
+    },
+    {
+      "operation": "input keyevent 0",
+      "adb": {
+        "min_ms": 65.11,
+        "avg_ms": 77.83,
+        "p50_ms": 75.95,
+        "p95_ms": 90.11,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 6.95,
+        "avg_ms": 13.89,
+        "p50_ms": 13.44,
+        "p95_ms": 16.91,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 21.62,
+        "avg_ms": 28.13,
+        "p50_ms": 28.63,
+        "p95_ms": 35.15,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 5.6,
+      "speedup_cli_vs_adb": 2.77,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "input tap (0,0)",
+      "adb": {
+        "min_ms": 52.18,
+        "avg_ms": 73.0,
+        "p50_ms": 73.4,
+        "p95_ms": 91.18,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 5.45,
+        "avg_ms": 14.62,
+        "p50_ms": 15.39,
+        "p95_ms": 21.39,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 24.25,
+        "avg_ms": 32.6,
+        "p50_ms": 33.58,
+        "p95_ms": 42.03,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 4.99,
+      "speedup_cli_vs_adb": 2.24,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "push (5 MB binary)",
+      "adb": {
+        "min_ms": 196.22,
+        "avg_ms": 209.25,
+        "p50_ms": 208.74,
+        "p95_ms": 224.33,
+        "last_size": 5242880,
+        "throughput_mb_s": 23.89
+      },
+      "fast_daemon": {
+        "min_ms": 172.69,
+        "avg_ms": 181.95,
+        "p50_ms": 181.75,
+        "p95_ms": 191.18,
+        "last_size": 5242880,
+        "throughput_mb_s": 27.48
+      },
+      "fast_cli_spawn": {
+        "min_ms": 189.0,
+        "avg_ms": 195.17,
+        "p50_ms": 193.46,
+        "p95_ms": 206.52,
+        "last_size": 5242880,
+        "throughput_mb_s": 25.62
+      },
+      "speedup_daemon_vs_adb": 1.15,
+      "speedup_cli_vs_adb": 1.07,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "pull (5 MB binary)",
+      "adb": {
+        "min_ms": 146.88,
+        "avg_ms": 154.35,
+        "p50_ms": 151.51,
+        "p95_ms": 170.27,
+        "last_size": 5242880,
+        "throughput_mb_s": 32.39
+      },
+      "fast_daemon": {
+        "min_ms": 123.91,
+        "avg_ms": 130.75,
+        "p50_ms": 128.11,
+        "p95_ms": 143.18,
+        "last_size": 5242880,
+        "throughput_mb_s": 38.24
+      },
+      "fast_cli_spawn": {
+        "min_ms": 140.62,
+        "avg_ms": 147.13,
+        "p50_ms": 145.19,
+        "p95_ms": 157.89,
+        "last_size": 5242880,
+        "throughput_mb_s": 33.98
+      },
+      "speedup_daemon_vs_adb": 1.18,
+      "speedup_cli_vs_adb": 1.05,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "push -r (50 files)",
+      "adb": {
+        "min_ms": 96.21,
+        "avg_ms": 115.75,
+        "p50_ms": 113.64,
+        "p95_ms": 134.31,
+        "last_size": 204800,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 123.71,
+        "avg_ms": 150.95,
+        "p50_ms": 148.53,
+        "p95_ms": 175.4,
+        "last_size": 204800,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 156.97,
+        "avg_ms": 195.47,
+        "p50_ms": 189.68,
+        "p95_ms": 237.43,
+        "last_size": 204800,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 0.77,
+      "speedup_cli_vs_adb": 0.59,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "push --sync (50 skip)",
+      "adb": {
+        "min_ms": 30.37,
+        "avg_ms": 35.55,
+        "p50_ms": 34.08,
+        "p95_ms": 48.78,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 40.32,
+        "avg_ms": 49.82,
+        "p50_ms": 47.51,
+        "p95_ms": 60.63,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 55.39,
+        "avg_ms": 70.21,
+        "p50_ms": 70.08,
+        "p95_ms": 86.32,
+        "last_size": 0,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 0.71,
+      "speedup_cli_vs_adb": 0.51,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    },
+    {
+      "operation": "pull -r (50 files)",
+      "adb": {
+        "min_ms": 125.55,
+        "avg_ms": 160.84,
+        "p50_ms": 153.98,
+        "p95_ms": 197.11,
+        "last_size": 204800,
+        "throughput_mb_s": null
+      },
+      "fast_daemon": {
+        "min_ms": 119.98,
+        "avg_ms": 158.43,
+        "p50_ms": 154.66,
+        "p95_ms": 201.71,
+        "last_size": 204800,
+        "throughput_mb_s": null
+      },
+      "fast_cli_spawn": {
+        "min_ms": 82.38,
+        "avg_ms": 98.27,
+        "p50_ms": 96.31,
+        "p95_ms": 119.03,
+        "last_size": 204800,
+        "throughput_mb_s": null
+      },
+      "speedup_daemon_vs_adb": 1.02,
+      "speedup_cli_vs_adb": 1.64,
+      "same_output": true,
+      "interleaved": true,
+      "note": ""
+    }
+  ]
+}

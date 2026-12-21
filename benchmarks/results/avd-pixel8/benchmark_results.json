@@ -1,0 +1,829 @@
+﻿{
+    "timestamp_iso":  "2026-12-21T14:56:59.8018202+07:00",
+    "serial":  "emulator-5556",
+    "parity":  [
+                   {
+                       "command":  "version",
+                       "passed":  true,
+                       "detail":  "Android Debug Bridge version 1.0.41 (fast-adb 0.1.0) Pure-Rust ADB + Warm Agent"
+                   },
+                   {
+                       "command":  "start-server",
+                       "passed":  true,
+                       "detail":  "fast-adb daemon running on 127.0.0.1:15037"
+                   },
+                   {
+                       "command":  "devices -l",
+                       "passed":  true,
+                       "detail":  "emulator-5556          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:7"
+                   },
+                   {
+                       "command":  "get-state",
+                       "passed":  true,
+                       "detail":  "device"
+                   },
+                   {
+                       "command":  "get-serialno",
+                       "passed":  true,
+                       "detail":  "emulator-5556"
+                   },
+                   {
+                       "command":  "get-devpath",
+                       "passed":  true,
+                       "detail":  "unknown"
+                   },
+                   {
+                       "command":  "wait-for-device",
+                       "passed":  true,
+                       "detail":  "ready"
+                   },
+                   {
+                       "command":  "shell (exit code + stdout)",
+                       "passed":  true,
+                       "detail":  "parity-ok"
+                   },
+                   {
+                       "command":  "exec-out",
+                       "passed":  true,
+                       "detail":  "uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0"
+                   },
+                   {
+                       "command":  "mdns check",
+                       "passed":  true,
+                       "detail":  "mdns daemon version [adb discovery 0.0.0]"
+                   },
+                   {
+                       "command":  "forward tcp -\u003e localabstract:fast-adb-agent",
+                       "passed":  true,
+                       "detail":  "tunnel ping OK ({\"ok\":true,\"data\":{\"pong\":true,\"version\":\"2b2314ecc508\",\"pid\":9008,\"sdk\":35,\"uia\":true}})"
+                   },
+                   {
+                       "command":  "reverse add/list/remove",
+                       "passed":  true,
+                       "detail":  "added/listed/removed tcp:19334"
+                   },
+                   {
+                       "command":  "push -r / --sync / pull -r (50 files)",
+                       "passed":  true,
+                       "detail":  "50 file(s) pushed, 0 skipped (740 bytes in 104.5ms) | sync: 0 file(s) pushed, 50 skipped (0 bytes in 75.5ms) | pull: 50 file(s) pulled (740 bytes in 96.1ms)"
+                   },
+                   {
+                       "command":  "logcat -d -t 5",
+                       "passed":  true,
+                       "detail":  "got 438 chars"
+                   },
+                   {
+                       "command":  "jdwp",
+                       "passed":  true,
+                       "detail":  "pids_len=0"
+                   },
+                   {
+                       "command":  "keygen",
+                       "passed":  true,
+                       "detail":  "PEM + .pub verified"
+                   },
+                   {
+                       "command":  "uninstall (non-existent error path)",
+                       "passed":  true,
+                       "detail":  "Failure [DELETE_FAILED_INTERNAL_ERROR]"
+                   }
+               ],
+    "micro":  {
+                  "serial":  "emulator-5556",
+                  "iterations":  30,
+                  "dir_iterations":  30,
+                  "measurement_order":  "old/new alternate every iteration; ui-tree rows measured in separate phases (stock UiAutomation exclusive)",
+                  "adb_version":  "Android Debug Bridge version 1.0.41",
+                  "fast_adb_version":  "0.1.0",
+                  "device_model":  "sdk_gphone64_x86_64",
+                  "android_version":  "15",
+                  "sdk_int":  35,
+                  "resolution":  "1080x2340",
+                  "rows":  [
+                               {
+                                   "operation":  "devices -l",
+                                   "adb":  {
+                                               "min_ms":  22.9,
+                                               "avg_ms":  25.75,
+                                               "p50_ms":  25.31,
+                                               "p95_ms":  29.22,
+                                               "last_size":  341,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  0.81,
+                                                       "avg_ms":  1.21,
+                                                       "p50_ms":  1.24,
+                                                       "p95_ms":  1.57,
+                                                       "last_size":  659,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  61.68,
+                                                          "avg_ms":  64.41,
+                                                          "p50_ms":  63.93,
+                                                          "p95_ms":  67.39,
+                                                          "last_size":  335,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  21.28,
+                                   "speedup_cli_vs_adb":  0.4,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "get-state",
+                                   "adb":  {
+                                               "min_ms":  23.88,
+                                               "avg_ms":  26.81,
+                                               "p50_ms":  26.41,
+                                               "p95_ms":  31.46,
+                                               "last_size":  8,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  0.82,
+                                                       "avg_ms":  1.25,
+                                                       "p50_ms":  1.23,
+                                                       "p95_ms":  1.72,
+                                                       "last_size":  6,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  14.71,
+                                                          "avg_ms":  16.3,
+                                                          "p50_ms":  15.97,
+                                                          "p95_ms":  19.42,
+                                                          "last_size":  7,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  21.45,
+                                   "speedup_cli_vs_adb":  1.64,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "get-serialno",
+                                   "adb":  {
+                                               "min_ms":  24.14,
+                                               "avg_ms":  27.0,
+                                               "p50_ms":  26.16,
+                                               "p95_ms":  33.46,
+                                               "last_size":  15,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  0.28,
+                                                       "avg_ms":  0.54,
+                                                       "p50_ms":  0.51,
+                                                       "p95_ms":  0.77,
+                                                       "last_size":  13,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  13.68,
+                                                          "avg_ms":  15.15,
+                                                          "p50_ms":  14.84,
+                                                          "p95_ms":  16.69,
+                                                          "last_size":  14,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  50.0,
+                                   "speedup_cli_vs_adb":  1.78,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "shell (echo ok)",
+                                   "adb":  {
+                                               "min_ms":  30.57,
+                                               "avg_ms":  33.24,
+                                               "p50_ms":  32.6,
+                                               "p95_ms":  35.64,
+                                               "last_size":  4,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  6.47,
+                                                       "avg_ms":  7.74,
+                                                       "p50_ms":  7.32,
+                                                       "p95_ms":  12.33,
+                                                       "last_size":  3,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  20.83,
+                                                          "avg_ms":  22.1,
+                                                          "p50_ms":  21.95,
+                                                          "p95_ms":  23.43,
+                                                          "last_size":  3,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  4.29,
+                                   "speedup_cli_vs_adb":  1.5,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "exec-out (id)",
+                                   "adb":  {
+                                               "min_ms":  36.05,
+                                               "avg_ms":  40.03,
+                                               "p50_ms":  37.87,
+                                               "p95_ms":  54.01,
+                                               "last_size":  276,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  11.42,
+                                                       "avg_ms":  13.34,
+                                                       "p50_ms":  12.45,
+                                                       "p95_ms":  17.72,
+                                                       "last_size":  276,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  25.33,
+                                                          "avg_ms":  27.13,
+                                                          "p50_ms":  26.49,
+                                                          "p95_ms":  31.55,
+                                                          "last_size":  276,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  3.0,
+                                   "speedup_cli_vs_adb":  1.48,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "forward + remove",
+                                   "adb":  {
+                                               "min_ms":  48.3,
+                                               "avg_ms":  53.95,
+                                               "p50_ms":  52.73,
+                                               "p95_ms":  61.51,
+                                               "last_size":  0,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  1.17,
+                                                       "avg_ms":  3.21,
+                                                       "p50_ms":  1.86,
+                                                       "p95_ms":  12.24,
+                                                       "last_size":  0,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  27.8,
+                                                          "avg_ms":  30.91,
+                                                          "p50_ms":  30.22,
+                                                          "p95_ms":  34.41,
+                                                          "last_size":  0,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  16.81,
+                                   "speedup_cli_vs_adb":  1.75,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "reverse + remove",
+                                   "adb":  {
+                                               "min_ms":  50.58,
+                                               "avg_ms":  57.24,
+                                               "p50_ms":  56.89,
+                                               "p95_ms":  67.51,
+                                               "last_size":  0,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  3.43,
+                                                       "avg_ms":  4.28,
+                                                       "p50_ms":  4.19,
+                                                       "p95_ms":  4.87,
+                                                       "last_size":  0,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  30.74,
+                                                          "avg_ms":  35.23,
+                                                          "p50_ms":  33.76,
+                                                          "p95_ms":  42.13,
+                                                          "last_size":  0,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  13.37,
+                                   "speedup_cli_vs_adb":  1.62,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "logcat -d -t 50",
+                                   "adb":  {
+                                               "min_ms":  51.89,
+                                               "avg_ms":  55.06,
+                                               "p50_ms":  54.03,
+                                               "p95_ms":  60.43,
+                                               "last_size":  6403,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  27.85,
+                                                       "avg_ms":  29.93,
+                                                       "p50_ms":  29.11,
+                                                       "p95_ms":  33.28,
+                                                       "last_size":  6351,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  43.05,
+                                                          "avg_ms":  45.17,
+                                                          "p50_ms":  44.82,
+                                                          "p95_ms":  48.05,
+                                                          "last_size":  5934,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  1.84,
+                                   "speedup_cli_vs_adb":  1.22,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "screenshot (PNG full)",
+                                   "adb":  {
+                                               "min_ms":  216.63,
+                                               "avg_ms":  234.19,
+                                               "p50_ms":  229.62,
+                                               "p95_ms":  261.42,
+                                               "last_size":  157616,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  91.56,
+                                                       "avg_ms":  104.4,
+                                                       "p50_ms":  100.85,
+                                                       "p95_ms":  119.92,
+                                                       "last_size":  143052,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  109.75,
+                                                          "avg_ms":  114.08,
+                                                          "p50_ms":  113.08,
+                                                          "p95_ms":  120.11,
+                                                          "last_size":  142688,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  2.24,
+                                   "speedup_cli_vs_adb":  2.05,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  "same output: full PNG"
+                               },
+                               {
+                                   "operation":  "screenshot (JPEG 1024w)",
+                                   "adb":  {
+                                               "min_ms":  320.68,
+                                               "avg_ms":  334.87,
+                                               "p50_ms":  328.64,
+                                               "p95_ms":  366.77,
+                                               "last_size":  134299,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  51.8,
+                                                       "avg_ms":  60.92,
+                                                       "p50_ms":  60.46,
+                                                       "p95_ms":  71.07,
+                                                       "last_size":  91146,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  72.8,
+                                                          "avg_ms":  79.45,
+                                                          "p50_ms":  79.11,
+                                                          "p95_ms":  96.42,
+                                                          "last_size":  91075,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  5.5,
+                                   "speedup_cli_vs_adb":  4.21,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  "adb: PNG + local resize/JPEG q80; fast: JPEG q80 1024w"
+                               },
+                               {
+                                   "operation":  "ui-tree (XML full)",
+                                   "adb":  {
+                                               "min_ms":  2034.72,
+                                               "avg_ms":  2063.23,
+                                               "p50_ms":  2048.93,
+                                               "p95_ms":  2087.97,
+                                               "last_size":  22766,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  6.36,
+                                                       "avg_ms":  12.66,
+                                                       "p50_ms":  8.38,
+                                                       "p95_ms":  13.11,
+                                                       "last_size":  52121,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  19.54,
+                                                          "avg_ms":  22.11,
+                                                          "p50_ms":  21.01,
+                                                          "p95_ms":  28.1,
+                                                          "last_size":  52123,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  162.97,
+                                   "speedup_cli_vs_adb":  93.32,
+                                   "same_output":  true,
+                                   "interleaved":  false,
+                                   "note":  "same output: full XML; separate phases because stock UiAutomation is exclusive"
+                               },
+                               {
+                                   "operation":  "ui-tree (compact)",
+                                   "adb":  {
+                                               "min_ms":  2034.72,
+                                               "avg_ms":  2063.23,
+                                               "p50_ms":  2048.93,
+                                               "p95_ms":  2087.97,
+                                               "last_size":  22766,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  4.21,
+                                                       "avg_ms":  5.79,
+                                                       "p50_ms":  5.06,
+                                                       "p95_ms":  8.08,
+                                                       "last_size":  2685,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  18.37,
+                                                          "avg_ms":  21.09,
+                                                          "p50_ms":  19.47,
+                                                          "p95_ms":  28.24,
+                                                          "last_size":  2722,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  356.34,
+                                   "speedup_cli_vs_adb":  97.83,
+                                   "same_output":  false,
+                                   "interleaved":  false,
+                                   "note":  "optimized output: fast compact tree vs adb full XML"
+                               },
+                               {
+                                   "operation":  "input keyevent 0",
+                                   "adb":  {
+                                               "min_ms":  41.58,
+                                               "avg_ms":  44.7,
+                                               "p50_ms":  43.61,
+                                               "p95_ms":  50.07,
+                                               "last_size":  0,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  3.63,
+                                                       "avg_ms":  4.8,
+                                                       "p50_ms":  4.64,
+                                                       "p95_ms":  5.69,
+                                                       "last_size":  0,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  17.95,
+                                                          "avg_ms":  19.45,
+                                                          "p50_ms":  19.56,
+                                                          "p95_ms":  20.69,
+                                                          "last_size":  0,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  9.31,
+                                   "speedup_cli_vs_adb":  2.3,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "input tap (0,0)",
+                                   "adb":  {
+                                               "min_ms":  41.05,
+                                               "avg_ms":  43.55,
+                                               "p50_ms":  42.56,
+                                               "p95_ms":  52.97,
+                                               "last_size":  0,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  3.12,
+                                                       "avg_ms":  3.94,
+                                                       "p50_ms":  3.84,
+                                                       "p95_ms":  4.71,
+                                                       "last_size":  0,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  17.67,
+                                                          "avg_ms":  20.92,
+                                                          "p50_ms":  20.02,
+                                                          "p95_ms":  27.66,
+                                                          "last_size":  0,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  11.05,
+                                   "speedup_cli_vs_adb":  2.08,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "push (5 MB binary)",
+                                   "adb":  {
+                                               "min_ms":  61.63,
+                                               "avg_ms":  78.67,
+                                               "p50_ms":  77.57,
+                                               "p95_ms":  96.68,
+                                               "last_size":  5242880,
+                                               "throughput_mb_s":  63.55
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  37.13,
+                                                       "avg_ms":  53.84,
+                                                       "p50_ms":  51.66,
+                                                       "p95_ms":  75.82,
+                                                       "last_size":  5242880,
+                                                       "throughput_mb_s":  92.87
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  49.69,
+                                                          "avg_ms":  66.48,
+                                                          "p50_ms":  65.07,
+                                                          "p95_ms":  89.94,
+                                                          "last_size":  5242880,
+                                                          "throughput_mb_s":  75.21
+                                                      },
+                                   "speedup_daemon_vs_adb":  1.46,
+                                   "speedup_cli_vs_adb":  1.18,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "pull (5 MB binary)",
+                                   "adb":  {
+                                               "min_ms":  53.13,
+                                               "avg_ms":  66.25,
+                                               "p50_ms":  62.4,
+                                               "p95_ms":  87.74,
+                                               "last_size":  5242880,
+                                               "throughput_mb_s":  75.47
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  29.86,
+                                                       "avg_ms":  38.73,
+                                                       "p50_ms":  35.7,
+                                                       "p95_ms":  49.71,
+                                                       "last_size":  5242880,
+                                                       "throughput_mb_s":  129.09
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  46.59,
+                                                          "avg_ms":  53.21,
+                                                          "p50_ms":  52.64,
+                                                          "p95_ms":  61.77,
+                                                          "last_size":  5242880,
+                                                          "throughput_mb_s":  93.96
+                                                      },
+                                   "speedup_daemon_vs_adb":  1.71,
+                                   "speedup_cli_vs_adb":  1.25,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "push -r (50 files)",
+                                   "adb":  {
+                                               "min_ms":  79.58,
+                                               "avg_ms":  85.37,
+                                               "p50_ms":  82.5,
+                                               "p95_ms":  103.66,
+                                               "last_size":  204800,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  95.01,
+                                                       "avg_ms":  107.31,
+                                                       "p50_ms":  105.03,
+                                                       "p95_ms":  129.08,
+                                                       "last_size":  204800,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  134.54,
+                                                          "avg_ms":  144.22,
+                                                          "p50_ms":  141.79,
+                                                          "p95_ms":  160.49,
+                                                          "last_size":  204800,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  0.8,
+                                   "speedup_cli_vs_adb":  0.59,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "push --sync (50 skip)",
+                                   "adb":  {
+                                               "min_ms":  30.63,
+                                               "avg_ms":  35.51,
+                                               "p50_ms":  33.35,
+                                               "p95_ms":  49.81,
+                                               "last_size":  0,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  66.99,
+                                                       "avg_ms":  78.03,
+                                                       "p50_ms":  76.68,
+                                                       "p95_ms":  101.47,
+                                                       "last_size":  0,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  87.9,
+                                                          "avg_ms":  108.25,
+                                                          "p50_ms":  105.74,
+                                                          "p95_ms":  142.79,
+                                                          "last_size":  0,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  0.46,
+                                   "speedup_cli_vs_adb":  0.33,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               },
+                               {
+                                   "operation":  "pull -r (50 files)",
+                                   "adb":  {
+                                               "min_ms":  194.28,
+                                               "avg_ms":  227.04,
+                                               "p50_ms":  214.3,
+                                               "p95_ms":  299.71,
+                                               "last_size":  204800,
+                                               "throughput_mb_s":  null
+                                           },
+                                   "fast_daemon":  {
+                                                       "min_ms":  194.67,
+                                                       "avg_ms":  229.59,
+                                                       "p50_ms":  224.78,
+                                                       "p95_ms":  274.33,
+                                                       "last_size":  204800,
+                                                       "throughput_mb_s":  null
+                                                   },
+                                   "fast_cli_spawn":  {
+                                                          "min_ms":  107.05,
+                                                          "avg_ms":  128.0,
+                                                          "p50_ms":  125.21,
+                                                          "p95_ms":  157.15,
+                                                          "last_size":  204800,
+                                                          "throughput_mb_s":  null
+                                                      },
+                                   "speedup_daemon_vs_adb":  0.99,
+                                   "speedup_cli_vs_adb":  1.77,
+                                   "same_output":  true,
+                                   "interleaved":  true,
+                                   "note":  ""
+                               }
+                           ]
+              },
+    "cold_start":  {
+                       "trials":  3,
+                       "cold_shell_ms":  202.8,
+                       "cold_shell_samples":  [
+                                                  204.5,
+                                                  204.2,
+                                                  199.6
+                                              ],
+                       "cold_info_ms":  368.6,
+                       "cold_info_samples":  [
+                                                 374.9,
+                                                 362.7,
+                                                 368.1
+                                             ],
+                       "cold_ui_tree_ms":  403.5,
+                       "cold_ui_tree_samples":  [
+                                                    392.4,
+                                                    408.2,
+                                                    409.9
+                                                ]
+                   },
+    "visual_race":  {
+                        "scenario":  "8-step Android Settings AI Agent Workflow",
+                        "target_menu":  "System",
+                        "swipe":  "540,1872-\u003e540,571 (1080x2340)",
+                        "old_total_s":  12.809,
+                        "new_total_s":  2.782,
+                        "speedup":  4.6,
+                        "old_steps":  [
+                                          {
+                                              "step":  "1. Launch Settings",
+                                              "elapsed_ms":  887.6,
+                                              "detail":  "intent android.settings.SETTINGS"
+                                          },
+                                          {
+                                              "step":  "2. Perceive #1 (UI+Shot)",
+                                              "elapsed_ms":  2548.1,
+                                              "detail":  "xml=22766B png=157177B"
+                                          },
+                                          {
+                                              "step":  "3. Scroll Down",
+                                              "elapsed_ms":  461.9,
+                                              "detail":  "(540,1872)-\u003e(540,571) 220ms"
+                                          },
+                                          {
+                                              "step":  "4. Perceive #2 + Find \u0027System\u0027",
+                                              "elapsed_ms":  2527.3,
+                                              "detail":  "found=(276,1674) xml=28881B png=188517B"
+                                          },
+                                          {
+                                              "step":  "5. Tap \u0027System\u0027",
+                                              "elapsed_ms":  251.6,
+                                              "detail":  "tap (276,1674) + 200ms settle"
+                                          },
+                                          {
+                                              "step":  "6. Perceive #3 (Submenu)",
+                                              "elapsed_ms":  2888,
+                                              "detail":  "xml=23211B png=158089B"
+                                          },
+                                          {
+                                              "step":  "7. Navigate Back",
+                                              "elapsed_ms":  248.2,
+                                              "detail":  "KEYCODE_BACK + 200ms settle"
+                                          },
+                                          {
+                                              "step":  "8. Scroll Up + Perceive #4",
+                                              "elapsed_ms":  2985.7,
+                                              "detail":  "xml=22766B png=157177B"
+                                          }
+                                      ],
+                        "new_steps":  [
+                                          {
+                                              "step":  "1. Launch Settings",
+                                              "elapsed_ms":  650.9,
+                                              "detail":  "intent android.settings.SETTINGS"
+                                          },
+                                          {
+                                              "step":  "2. Perceive #1 (UI+Shot)",
+                                              "elapsed_ms":  160.1,
+                                              "detail":  "nodes=8 txt=717B jpg=29357B"
+                                          },
+                                          {
+                                              "step":  "3. Scroll Down",
+                                              "elapsed_ms":  453.7,
+                                              "detail":  "(540,1872)-\u003e(540,571) 220ms"
+                                          },
+                                          {
+                                              "step":  "4. Perceive #2 + Find \u0027System\u0027",
+                                              "elapsed_ms":  323,
+                                              "detail":  "found=(276,2093) nodes=40 jpg=116846B"
+                                          },
+                                          {
+                                              "step":  "5. Tap \u0027System\u0027",
+                                              "elapsed_ms":  208.8,
+                                              "detail":  "tap (276,2093) + 200ms settle"
+                                          },
+                                          {
+                                              "step":  "6. Perceive #3 (Submenu)",
+                                              "elapsed_ms":  208.9,
+                                              "detail":  "nodes=38 txt=3003B jpg=121829B"
+                                          },
+                                          {
+                                              "step":  "7. Navigate Back",
+                                              "elapsed_ms":  215.3,
+                                              "detail":  "KEYCODE_BACK + 200ms settle"
+                                          },
+                                          {
+                                              "step":  "8. Scroll Up + Perceive #4",
+                                              "elapsed_ms":  553,
+                                              "detail":  "nodes=24 txt=1965B jpg=89979B"
+                                          }
+                                      ],
+                        "video_file":  "comparison_old_vs_new.mp4",
+                        "old_video_file":  "workflow_old_adb.mp4",
+                        "new_video_file":  "workflow_fast_adb.mp4"
+                    }
+}

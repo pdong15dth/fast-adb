@@ -1,0 +1,87 @@
+﻿[
+    {
+        "command":  "version",
+        "passed":  true,
+        "detail":  "Android Debug Bridge version 1.0.41 (fast-adb 0.1.0) Pure-Rust ADB + Warm Agent"
+    },
+    {
+        "command":  "start-server",
+        "passed":  true,
+        "detail":  "fast-adb daemon running on 127.0.0.1:15037"
+    },
+    {
+        "command":  "devices -l",
+        "passed":  true,
+        "detail":  "emulator-5556          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:7"
+    },
+    {
+        "command":  "get-state",
+        "passed":  true,
+        "detail":  "device"
+    },
+    {
+        "command":  "get-serialno",
+        "passed":  true,
+        "detail":  "emulator-5556"
+    },
+    {
+        "command":  "get-devpath",
+        "passed":  true,
+        "detail":  "unknown"
+    },
+    {
+        "command":  "wait-for-device",
+        "passed":  true,
+        "detail":  "ready"
+    },
+    {
+        "command":  "shell (exit code + stdout)",
+        "passed":  true,
+        "detail":  "parity-ok"
+    },
+    {
+        "command":  "exec-out",
+        "passed":  true,
+        "detail":  "uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0"
+    },
+    {
+        "command":  "mdns check",
+        "passed":  true,
+        "detail":  "mdns daemon version [adb discovery 0.0.0]"
+    },
+    {
+        "command":  "forward tcp -\u003e localabstract:fast-adb-agent",
+        "passed":  true,
+        "detail":  "tunnel ping OK ({\"ok\":true,\"data\":{\"pong\":true,\"version\":\"2b2314ecc508\",\"pid\":9008,\"sdk\":35,\"uia\":true}})"
+    },
+    {
+        "command":  "reverse add/list/remove",
+        "passed":  true,
+        "detail":  "added/listed/removed tcp:19334"
+    },
+    {
+        "command":  "push -r / --sync / pull -r (50 files)",
+        "passed":  true,
+        "detail":  "50 file(s) pushed, 0 skipped (740 bytes in 104.5ms) | sync: 0 file(s) pushed, 50 skipped (0 bytes in 75.5ms) | pull: 50 file(s) pulled (740 bytes in 96.1ms)"
+    },
+    {
+        "command":  "logcat -d -t 5",
+        "passed":  true,
+        "detail":  "got 438 chars"
+    },
+    {
+        "command":  "jdwp",
+        "passed":  true,
+        "detail":  "pids_len=0"
+    },
+    {
+        "command":  "keygen",
+        "passed":  true,
+        "detail":  "PEM + .pub verified"
+    },
+    {
+        "command":  "uninstall (non-existent error path)",
+        "passed":  true,
+        "detail":  "Failure [DELETE_FAILED_INTERNAL_ERROR]"
+    }
+]
