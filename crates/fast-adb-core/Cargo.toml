@@ -1,0 +1,22 @@
+[package]
+name = "fast-adb-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Multi-transport ADB engine (AdbServer, DirectTcp+TLS, DirectUsb via nusb), emulator+mDNS discovery, forward/reverse, recursive sync v1/v2, app/system services, warm agent, and device pool"
+
+[dependencies]
+fast-adb-protocol = { path = "../fast-adb-protocol" }
+tokio.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+sha2.workspace = true
+image.workspace = true
+nusb.workspace = true
+mdns-sd.workspace = true
+rustls.workspace = true
+tokio-rustls.workspace = true
+rustls-pki-types.workspace = true
