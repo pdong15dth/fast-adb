@@ -17,8 +17,3 @@ jobs:
         run: cargo test --workspace --locked
       - name: Build release binary
         run: cargo build --release --locked
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: fast-adb-windows-x64
-          path: target/release/fast-adb.exe
