@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fast-adb": {
+      "command": "fast-adb",
+      "args": ["mcp"]
+    }
+  }
+}
