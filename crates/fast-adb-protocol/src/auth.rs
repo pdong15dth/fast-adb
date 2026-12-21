@@ -50,6 +50,31 @@ impl AdbKeyPair {
                 return Ok(kp);
             }
         }
+        if let Ok(keys) = std::env::var("ADB_VENDOR_KEYS") {
+            for path in std::env::split_paths(&keys) {
+                if path.is_file() {
+                    let pub_path = PathBuf::from(format!("{}.pub", path.display()));
+                    let pub_opt = pub_path.exists().then_some(pub_path);
+                    if let Ok(kp) = Self::load_from_files(&path, pub_opt.as_deref()) {
+                        return Ok(kp);
+                    }
+                } else if path.is_dir()
+                    && let Ok(entries) = std::fs::read_dir(&path)
+                {
+                    for entry in entries.flatten() {
+                        let candidate = entry.path();
+                        if !candidate.is_file()
+                            || candidate.extension().and_then(|e| e.to_str()) == Some("pub")
+                        {
+                            continue;
+                        }
+                        if let Ok(kp) = Self::load_from_files(&candidate, None) {
+                            return Ok(kp);
+                        }
+                    }
+                }
+            }
+        }
         Self::generate()
     }
 

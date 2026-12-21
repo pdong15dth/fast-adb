@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt}, brotli, lz4_flex, std::time, crate::error::ProtocolError
+ * [INPUT]: depends on tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt}, brotli, lz4_flex, zstd, std::time, crate::error::ProtocolError
  * [OUTPUT]: provides SyncCompression, SyncStat, SyncStatV2, SyncDirEntry, SYNC_DATA_MAX, sync_stat, sync_stat_v2, sync_list, sync_send, sync_send_v2, sync_recv, sync_recv_v2, sync_quit
  * [POS]: ADB `sync:` subprotocol v1/v2 codec within fast-adb-protocol; backs single/recursive file push, pull, stat, list, and compressed transfers
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
@@ -17,6 +17,7 @@ pub const SYNC_DATA_MAX: usize = 65_536;
 pub const SYNC_FLAG_NONE: u32 = 0;
 pub const SYNC_FLAG_BROTLI: u32 = 1;
 pub const SYNC_FLAG_LZ4: u32 = 2;
+pub const SYNC_FLAG_ZSTD: u32 = 4;
 pub const SYNC_FLAG_DRY_RUN: u32 = 0x8000_0000;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -25,6 +26,7 @@ pub enum SyncCompression {
     None,
     Brotli,
     Lz4,
+    Zstd,
 }
 
 impl SyncCompression {
@@ -33,13 +35,16 @@ impl SyncCompression {
             Self::None => SYNC_FLAG_NONE,
             Self::Brotli => SYNC_FLAG_BROTLI,
             Self::Lz4 => SYNC_FLAG_LZ4,
+            Self::Zstd => SYNC_FLAG_ZSTD,
         }
     }
 
     pub fn parse(name: &str) -> Self {
         match name.to_lowercase().as_str() {
             "brotli" => Self::Brotli,
-            "lz4" | "any" => Self::Lz4,
+            "lz4" => Self::Lz4,
+            "zstd" => Self::Zstd,
+            "any" => Self::Lz4,
             _ => Self::None,
         }
     }
@@ -251,12 +256,11 @@ pub async fn sync_send_v2<S: AsyncRead + AsyncWrite + Unpin + ?Sized>(
     }
 
     let path_bytes = remote_path.as_bytes();
-    let mut hdr = Vec::with_capacity(20 + path_bytes.len());
+    let mut hdr = Vec::with_capacity(16 + path_bytes.len());
     hdr.extend_from_slice(b"SND2");
     hdr.extend_from_slice(&(path_bytes.len() as u32).to_le_bytes());
     hdr.extend_from_slice(path_bytes);
     hdr.extend_from_slice(b"SND2");
-    hdr.extend_from_slice(&8u32.to_le_bytes());
     hdr.extend_from_slice(&mode.to_le_bytes());
     let mut flags = compression.flag();
     if dry_run {
@@ -340,12 +344,11 @@ pub async fn sync_recv_v2<S: AsyncRead + AsyncWrite + Unpin + ?Sized>(
         return sync_recv(stream, remote_path).await;
     }
     let path_bytes = remote_path.as_bytes();
-    let mut hdr = Vec::with_capacity(16 + path_bytes.len());
+    let mut hdr = Vec::with_capacity(12 + path_bytes.len());
     hdr.extend_from_slice(b"RCV2");
     hdr.extend_from_slice(&(path_bytes.len() as u32).to_le_bytes());
     hdr.extend_from_slice(path_bytes);
     hdr.extend_from_slice(b"RCV2");
-    hdr.extend_from_slice(&4u32.to_le_bytes());
     hdr.extend_from_slice(&compression.flag().to_le_bytes());
     stream.write_all(&hdr).await?;
     stream.flush().await?;
@@ -417,6 +420,8 @@ pub fn compress_payload(data: &[u8], compression: SyncCompression) -> Result<Vec
             }
             Ok(out)
         }
+        SyncCompression::Zstd => zstd::stream::encode_all(data, 3)
+            .map_err(|e| ProtocolError::Sync(format!("Zstd encode failed: {e}"))),
     }
 }
 
@@ -437,5 +442,7 @@ pub fn decompress_payload(data: &[u8], compression: SyncCompression) -> Result<V
                 .map_err(|e| ProtocolError::Sync(format!("Brotli decode failed: {e}")))?;
             Ok(out)
         }
+        SyncCompression::Zstd => zstd::stream::decode_all(Cursor::new(data))
+            .map_err(|e| ProtocolError::Sync(format!("Zstd decode failed: {e}"))),
     }
 }

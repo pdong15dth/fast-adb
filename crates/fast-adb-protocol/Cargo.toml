@@ -3,7 +3,7 @@ name = "fast-adb-protocol"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Pure-Rust ADB wire protocol (smart-socket, transport framing, RSA auth, TLS 1.3 + SPAKE2 pairing, sync v1/v2 with LZ4/Brotli, shell_v2, sideload)"
+description = "Pure-Rust ADB wire protocol (smart-socket, transport framing, RSA auth, TLS 1.3 + SPAKE2 pairing, sync v1/v2 with LZ4/Brotli/Zstd, shell_v2, sideload)"
 
 [dependencies]
 tokio.workspace = true
@@ -17,6 +17,7 @@ pkcs8.workspace = true
 rand.workspace = true
 lz4_flex.workspace = true
 brotli.workspace = true
+zstd.workspace = true
 rustls.workspace = true
 tokio-rustls.workspace = true
 rustls-pki-types.workspace = true

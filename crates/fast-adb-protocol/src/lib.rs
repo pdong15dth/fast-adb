@@ -105,7 +105,7 @@ mod tests {
     }
 
     #[test]
-    fn sync_compression_lz4_and_brotli_roundtrip() {
+    fn sync_compression_lz4_brotli_zstd_roundtrip() {
         let src = b"fast-adb compressed transfer payload ".repeat(128);
         let lz4 = compress_payload(&src, SyncCompression::Lz4).unwrap();
         assert!(lz4.len() < src.len());
@@ -114,6 +114,10 @@ mod tests {
         let br = compress_payload(&src, SyncCompression::Brotli).unwrap();
         assert!(br.len() < src.len());
         assert_eq!(decompress_payload(&br, SyncCompression::Brotli).unwrap(), src);
+
+        let zs = compress_payload(&src, SyncCompression::Zstd).unwrap();
+        assert!(zs.len() < src.len());
+        assert_eq!(decompress_payload(&zs, SyncCompression::Zstd).unwrap(), src);
     }
 
     #[tokio::test]
