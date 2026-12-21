@@ -7,7 +7,7 @@
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use fast_adb_daemon::DEFAULT_DAEMON_PORT;
 
 #[derive(Parser)]
@@ -49,6 +49,14 @@ pub struct Cli {
     #[arg(short = 'a')]
     pub listen_all: bool,
 
+    /// Limit server to one USB device (only with start-server / server nodaemon)
+    #[arg(long = "one-device")]
+    pub one_device: Option<String>,
+
+    /// Exit if stdout is closed (ADB compatibility flag)
+    #[arg(long = "exit-on-write-error")]
+    pub exit_on_write_error: bool,
+
     /// Background daemon TCP port
     #[arg(long, global = true, default_value_t = DEFAULT_DAEMON_PORT, env = "FAST_ADB_PORT")]
     pub port: u16,
@@ -78,6 +86,18 @@ pub enum Commands {
     // --- General ADB commands ---
     /// Show version number (ADB-compatible)
     Version,
+    /// Internal ADB compatibility: `adb server nodaemon`
+    #[command(hide = true)]
+    Server {
+        #[command(subcommand)]
+        action: ServerAction,
+    },
+    /// Internal ADB compatibility: `adb nodaemon server`
+    #[command(hide = true)]
+    Nodaemon {
+        #[command(subcommand)]
+        action: NodaemonAction,
+    },
     /// List connected devices (optionally auto-discover emulators & USB)
     Devices {
         /// Long output with product/model/device/transport_id
@@ -169,6 +189,8 @@ pub enum Commands {
         dry_run: bool,
         #[arg(short = 'z', default_value = "")]
         compress: String,
+        #[arg(short = 'Z', long)]
+        no_compress: bool,
         #[arg(default_value = "all")]
         partition: String,
     },
@@ -216,55 +238,23 @@ pub enum Commands {
     // --- App installation ---
     /// Install a single APK (streaming install with fallback)
     Install {
-        #[arg(short = 'r')]
-        replace: bool,
-        #[arg(short = 't')]
-        allow_test: bool,
-        #[arg(short = 'd')]
-        downgrade: bool,
-        #[arg(short = 'g')]
-        grant_perms: bool,
-        #[arg(long)]
-        instant: bool,
-        #[arg(long)]
-        abi: Option<String>,
-        #[arg(long)]
-        no_streaming: bool,
+        #[command(flatten)]
+        flags: InstallFlags,
         apk: PathBuf,
     },
     /// Install multiple split APKs for a single package
     InstallMultiple {
-        #[arg(short = 'r')]
-        replace: bool,
-        #[arg(short = 't')]
-        allow_test: bool,
-        #[arg(short = 'd')]
-        downgrade: bool,
+        #[command(flatten)]
+        flags: InstallFlags,
         #[arg(short = 'p')]
         partial: bool,
-        #[arg(short = 'g')]
-        grant_perms: bool,
-        #[arg(long)]
-        instant: bool,
-        #[arg(long)]
-        abi: Option<String>,
         #[arg(required = true)]
         apks: Vec<PathBuf>,
     },
     /// Atomically install multiple packages
     InstallMultiPackage {
-        #[arg(short = 'r')]
-        replace: bool,
-        #[arg(short = 't')]
-        allow_test: bool,
-        #[arg(short = 'd')]
-        downgrade: bool,
-        #[arg(short = 'g')]
-        grant_perms: bool,
-        #[arg(long)]
-        instant: bool,
-        #[arg(long)]
-        abi: Option<String>,
+        #[command(flatten)]
+        flags: InstallFlags,
         #[arg(required = true)]
         apks: Vec<PathBuf>,
     },
@@ -292,6 +282,11 @@ pub enum Commands {
         #[arg(long, default_value_t = 30_000)]
         timeout_ms: u64,
     },
+    /// Wait for device state (any transport)
+    WaitForAnyDevice {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
     /// Wait for USB device
     WaitForUsbDevice {
         #[arg(long, default_value_t = 30_000)]
@@ -307,13 +302,98 @@ pub enum Commands {
         #[arg(long, default_value_t = 30_000)]
         timeout_ms: u64,
     },
+    /// Wait for recovery mode (any transport)
+    WaitForAnyRecovery {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for USB recovery mode
+    WaitForUsbRecovery {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for local/emulator recovery mode
+    WaitForLocalRecovery {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for rescue mode
+    WaitForRescue {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for rescue mode (any transport)
+    WaitForAnyRescue {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for USB rescue mode
+    WaitForUsbRescue {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for local/emulator rescue mode
+    WaitForLocalRescue {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for sideload mode
+    WaitForSideload {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for sideload mode (any transport)
+    WaitForAnySideload {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for USB sideload mode
+    WaitForUsbSideload {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for local/emulator sideload mode
+    WaitForLocalSideload {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
     /// Wait for bootloader mode
     WaitForBootloader {
         #[arg(long, default_value_t = 30_000)]
         timeout_ms: u64,
     },
+    /// Wait for bootloader mode (any transport)
+    WaitForAnyBootloader {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for USB bootloader mode
+    WaitForUsbBootloader {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for local/emulator bootloader mode
+    WaitForLocalBootloader {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
     /// Wait for device disconnect
     WaitForDisconnect {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for device disconnect (any transport)
+    WaitForAnyDisconnect {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for USB device disconnect
+    WaitForUsbDisconnect {
+        #[arg(long, default_value_t = 30_000)]
+        timeout_ms: u64,
+    },
+    /// Wait for local/emulator device disconnect
+    WaitForLocalDisconnect {
         #[arg(long, default_value_t = 30_000)]
         timeout_ms: u64,
     },
@@ -336,7 +416,10 @@ pub enum Commands {
     /// Restart adbd listening on USB
     Usb,
     /// Restart adbd listening on TCP port
-    Tcpip { port: u16 },
+    Tcpip {
+        #[arg(value_name = "PORT")]
+        tcp_port: u16
+    },
     /// Ensure fast-adb daemon is running
     StartServer,
     /// Stop fast-adb daemon (and optionally :5037 server with --adb)
@@ -502,6 +585,65 @@ pub enum MdnsAction {
         #[arg(long, default_value_t = 800)]
         timeout_ms: u64,
     },
+}
+
+#[derive(Subcommand)]
+pub enum ServerAction {
+    Nodaemon,
+}
+
+#[derive(Subcommand)]
+pub enum NodaemonAction {
+    Server,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+pub struct InstallFlags {
+    /// Replace existing application
+    #[arg(short = 'r')]
+    pub replace: bool,
+    /// Allow test packages
+    #[arg(short = 't')]
+    pub allow_test: bool,
+    /// Allow version code downgrade
+    #[arg(short = 'd')]
+    pub downgrade: bool,
+    /// Grant all runtime permissions
+    #[arg(short = 'g')]
+    pub grant_perms: bool,
+    /// Forward lock the application
+    #[arg(short = 'l')]
+    pub forward_lock: bool,
+    /// Install on sdcard
+    #[arg(short = 's')]
+    pub sdcard: bool,
+    /// Install as an ephemeral instant app
+    #[arg(long)]
+    pub instant: bool,
+    /// Override platform's default ABI
+    #[arg(long)]
+    pub abi: Option<String>,
+    /// Force streaming APK directly into Package Manager
+    #[arg(long)]
+    pub streaming: bool,
+    /// Always push APK and invoke Package Manager separately
+    #[arg(long)]
+    pub no_streaming: bool,
+    /// Use fast deploy (accepted for adb compatibility)
+    #[arg(long)]
+    pub fastdeploy: bool,
+    /// Disable fast deploy
+    #[arg(long)]
+    pub no_fastdeploy: bool,
+    /// Force update of deployment agent
+    #[arg(long)]
+    pub force_agent: bool,
+    /// Update deployment agent when local version is newer
+    #[arg(long)]
+    pub date_check_agent: bool,
+    /// Update deployment agent when local version differs
+    #[arg(long)]
+    pub version_check_agent: bool,
 }
 
 #[derive(Subcommand)]

@@ -22,12 +22,23 @@ use serde_json::json;
 use tracing_subscriber::EnvFilter;
 
 use crate::agent_cmds::{abs_path_buf, abs_path_str, handle_agent_cmd, resolve_optional_serial, resolve_serial};
-use crate::commands::{Cli, Commands, DaemonAction, MdnsAction};
+use crate::commands::{Cli, Commands, DaemonAction, MdnsAction, NodaemonAction, ServerAction};
 use crate::daemon_client::DaemonClient;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
+    if cli.one_device.is_some()
+        && !matches!(
+            cli.command,
+            Commands::StartServer
+                | Commands::Server { action: ServerAction::Nodaemon }
+                | Commands::Nodaemon { action: NodaemonAction::Server }
+                | Commands::AdbServer { .. }
+        )
+    {
+        anyhow::bail!("--one-device can only be used with 'start-server' or 'server nodaemon'");
+    }
     init_tracing(cli.verbose);
 
     let mode = parse_transport_mode(&cli.transport)?;
@@ -52,6 +63,14 @@ async fn main() -> anyhow::Result<()> {
                 "Android Debug Bridge version 1.0.41 (fast-adb {})\nPure-Rust ADB + Warm Agent",
                 env!("CARGO_PKG_VERSION")
             );
+        }
+        Commands::Server { action: ServerAction::Nodaemon }
+        | Commands::Nodaemon { action: NodaemonAction::Server } => {
+            let bind = server_listen_addr(&cli)?;
+            let pool = make_compat_pool(&cli, bind)?;
+            let server = AdbCompatServer::new(bind, pool)
+                .with_one_device(cli.one_device.clone());
+            server.run().await?;
         }
         Commands::StartServer => {
             let (data, _) = client.call(None, "daemon.status", json!({}), &[]).await?;
@@ -101,13 +120,15 @@ async fn main() -> anyhow::Result<()> {
             serve_http(bind, pool).await?;
         }
         Commands::AdbServer { bind } => {
-            let pool = make_pool()?;
             let actual = if cli.listen_all {
                 SocketAddr::from(([0, 0, 0, 0], bind.port()))
             } else {
                 bind
             };
-            AdbCompatServer::new(actual, pool).run().await?;
+            let pool = make_compat_pool(&cli, actual)?;
+            let server = AdbCompatServer::new(actual, pool)
+                .with_one_device(cli.one_device.clone());
+            server.run().await?;
         }
         Commands::Keygen { file } => {
             interactive::run_keygen(&file)?;
@@ -355,9 +376,12 @@ async fn main() -> anyhow::Result<()> {
             list_only,
             dry_run,
             compress,
+            no_compress,
             partition,
         } => {
             let serial = resolve_serial(&client, &selector).await?;
+            let comp = if no_compress { "" } else { compress.as_str() };
+            let product_out = std::env::var("ANDROID_PRODUCT_OUT").ok();
             let (data, _) = client
                 .call(
                     Some(&serial),
@@ -366,7 +390,8 @@ async fn main() -> anyhow::Result<()> {
                         "partition": partition,
                         "list_only": list_only,
                         "dry_run": dry_run,
-                        "compression": compress,
+                        "compression": comp,
+                        "product_out": product_out,
                     }),
                     &[],
                 )
@@ -461,18 +486,11 @@ async fn main() -> anyhow::Result<()> {
                 .await?;
             print!("{}", data["output"].as_str().unwrap_or(""));
         }
-        Commands::Install {
-            replace,
-            allow_test,
-            downgrade,
-            grant_perms,
-            instant,
-            abi,
-            no_streaming,
-            apk,
-        } => {
+        Commands::Install { flags, apk } => {
             let serial = resolve_serial(&client, &selector).await?;
             let abs = abs_path_buf(&apk);
+            let mut opts = install_options(&flags, false);
+            opts.no_streaming = flags.no_streaming;
             let (data, _) = client
                 .call(
                     Some(&serial),
@@ -480,29 +498,17 @@ async fn main() -> anyhow::Result<()> {
                     json!({
                         "mode": "single",
                         "paths": [abs],
-                        "options": {
-                            "replace": replace, "allow_test": allow_test, "downgrade": downgrade,
-                            "grant_perms": grant_perms, "instant": instant, "abi": abi,
-                            "no_streaming": no_streaming
-                        }
+                        "options": opts
                     }),
                     &[],
                 )
                 .await?;
-            print!("{}", data["stdout"].as_str().unwrap_or(""));
+            print_shell_result(&data);
         }
-        Commands::InstallMultiple {
-            replace,
-            allow_test,
-            downgrade,
-            partial,
-            grant_perms,
-            instant,
-            abi,
-            apks,
-        } => {
+        Commands::InstallMultiple { flags, partial, apks } => {
             let serial = resolve_serial(&client, &selector).await?;
             let paths: Vec<PathBuf> = apks.iter().map(|p| abs_path_buf(p)).collect();
+            let opts = install_options(&flags, partial);
             let (data, _) = client
                 .call(
                     Some(&serial),
@@ -510,27 +516,17 @@ async fn main() -> anyhow::Result<()> {
                     json!({
                         "mode": "multiple",
                         "paths": paths,
-                        "options": {
-                            "replace": replace, "allow_test": allow_test, "downgrade": downgrade,
-                            "partial": partial, "grant_perms": grant_perms, "instant": instant, "abi": abi
-                        }
+                        "options": opts
                     }),
                     &[],
                 )
                 .await?;
-            print!("{}", data["stdout"].as_str().unwrap_or(""));
+            print_shell_result(&data);
         }
-        Commands::InstallMultiPackage {
-            replace,
-            allow_test,
-            downgrade,
-            grant_perms,
-            instant,
-            abi,
-            apks,
-        } => {
+        Commands::InstallMultiPackage { flags, apks } => {
             let serial = resolve_serial(&client, &selector).await?;
             let paths: Vec<PathBuf> = apks.iter().map(|p| abs_path_buf(p)).collect();
+            let opts = install_options(&flags, false);
             let (data, _) = client
                 .call(
                     Some(&serial),
@@ -538,15 +534,12 @@ async fn main() -> anyhow::Result<()> {
                     json!({
                         "mode": "multi-package",
                         "paths": paths,
-                        "options": {
-                            "replace": replace, "allow_test": allow_test, "downgrade": downgrade,
-                            "grant_perms": grant_perms, "instant": instant, "abi": abi
-                        }
+                        "options": opts
                     }),
                     &[],
                 )
                 .await?;
-            print!("{}", data["stdout"].as_str().unwrap_or(""));
+            print_shell_result(&data);
         }
         Commands::Uninstall { keep_data, package } => {
             let serial = resolve_serial(&client, &selector).await?;
@@ -596,7 +589,7 @@ async fn main() -> anyhow::Result<()> {
             let (data, _) = client.call(Some(&serial), "device.get_devpath", json!({}), &[]).await?;
             println!("{}", data["devpath"].as_str().unwrap_or(""));
         }
-        Commands::WaitForDevice { timeout_ms } => {
+        Commands::WaitForDevice { timeout_ms } | Commands::WaitForAnyDevice { timeout_ms } => {
             wait_cmd(&client, &selector, "any", "device", timeout_ms).await?;
         }
         Commands::WaitForUsbDevice { timeout_ms } => {
@@ -605,14 +598,50 @@ async fn main() -> anyhow::Result<()> {
         Commands::WaitForLocalDevice { timeout_ms } => {
             wait_cmd(&client, &selector, "local", "device", timeout_ms).await?;
         }
-        Commands::WaitForRecovery { timeout_ms } => {
+        Commands::WaitForRecovery { timeout_ms } | Commands::WaitForAnyRecovery { timeout_ms } => {
             wait_cmd(&client, &selector, "any", "recovery", timeout_ms).await?;
         }
-        Commands::WaitForBootloader { timeout_ms } => {
+        Commands::WaitForUsbRecovery { timeout_ms } => {
+            wait_cmd(&client, &selector, "usb", "recovery", timeout_ms).await?;
+        }
+        Commands::WaitForLocalRecovery { timeout_ms } => {
+            wait_cmd(&client, &selector, "local", "recovery", timeout_ms).await?;
+        }
+        Commands::WaitForRescue { timeout_ms } | Commands::WaitForAnyRescue { timeout_ms } => {
+            wait_cmd(&client, &selector, "any", "rescue", timeout_ms).await?;
+        }
+        Commands::WaitForUsbRescue { timeout_ms } => {
+            wait_cmd(&client, &selector, "usb", "rescue", timeout_ms).await?;
+        }
+        Commands::WaitForLocalRescue { timeout_ms } => {
+            wait_cmd(&client, &selector, "local", "rescue", timeout_ms).await?;
+        }
+        Commands::WaitForSideload { timeout_ms } | Commands::WaitForAnySideload { timeout_ms } => {
+            wait_cmd(&client, &selector, "any", "sideload", timeout_ms).await?;
+        }
+        Commands::WaitForUsbSideload { timeout_ms } => {
+            wait_cmd(&client, &selector, "usb", "sideload", timeout_ms).await?;
+        }
+        Commands::WaitForLocalSideload { timeout_ms } => {
+            wait_cmd(&client, &selector, "local", "sideload", timeout_ms).await?;
+        }
+        Commands::WaitForBootloader { timeout_ms } | Commands::WaitForAnyBootloader { timeout_ms } => {
             wait_cmd(&client, &selector, "any", "bootloader", timeout_ms).await?;
         }
-        Commands::WaitForDisconnect { timeout_ms } => {
+        Commands::WaitForUsbBootloader { timeout_ms } => {
+            wait_cmd(&client, &selector, "usb", "bootloader", timeout_ms).await?;
+        }
+        Commands::WaitForLocalBootloader { timeout_ms } => {
+            wait_cmd(&client, &selector, "local", "bootloader", timeout_ms).await?;
+        }
+        Commands::WaitForDisconnect { timeout_ms } | Commands::WaitForAnyDisconnect { timeout_ms } => {
             wait_cmd(&client, &selector, "any", "disconnect", timeout_ms).await?;
+        }
+        Commands::WaitForUsbDisconnect { timeout_ms } => {
+            wait_cmd(&client, &selector, "usb", "disconnect", timeout_ms).await?;
+        }
+        Commands::WaitForLocalDisconnect { timeout_ms } => {
+            wait_cmd(&client, &selector, "local", "disconnect", timeout_ms).await?;
         }
         Commands::Remount { auto_reboot } => {
             let serial = resolve_serial(&client, &selector).await?;
@@ -648,9 +677,9 @@ async fn main() -> anyhow::Result<()> {
             let (data, _) = client.call(Some(&serial), "device.usb", json!({}), &[]).await?;
             println!("{}", data["message"].as_str().unwrap_or(""));
         }
-        Commands::Tcpip { port } => {
+        Commands::Tcpip { tcp_port } => {
             let serial = resolve_serial(&client, &selector).await?;
-            let (data, _) = client.call(Some(&serial), "device.tcpip", json!({"port": port}), &[]).await?;
+            let (data, _) = client.call(Some(&serial), "device.tcpip", json!({"port": tcp_port}), &[]).await?;
             println!("{}", data["message"].as_str().unwrap_or(""));
         }
         Commands::Reconnect { scope } => {
@@ -730,6 +759,65 @@ fn build_selector(cli: &Cli) -> DeviceSelector {
     DeviceSelector::Default
 }
 
+fn print_shell_result(data: &serde_json::Value) {
+    if let Some(out) = data.get("stdout").and_then(|v| v.as_str()) {
+        print!("{out}");
+    }
+    if let Some(err) = data.get("stderr").and_then(|v| v.as_str())
+        && !err.is_empty()
+    {
+        eprint!("{err}");
+    }
+    let code = data["exit_code"].as_i64().unwrap_or(0) as i32;
+    if code != 0 {
+        std::process::exit(code);
+    }
+}
+
+fn install_options(flags: &crate::commands::InstallFlags, partial: bool) -> fast_adb_core::InstallOptions {
+    fast_adb_core::InstallOptions {
+        replace: flags.replace,
+        allow_test: flags.allow_test,
+        downgrade: flags.downgrade,
+        grant_perms: flags.grant_perms,
+        instant: flags.instant,
+        partial,
+        no_streaming: flags.no_streaming,
+        abi: flags.abi.clone(),
+        forward_lock: flags.forward_lock,
+        sdcard: flags.sdcard,
+        streaming: flags.streaming,
+        fastdeploy: flags.fastdeploy,
+        no_fastdeploy: flags.no_fastdeploy,
+        force_agent: flags.force_agent,
+        date_check_agent: flags.date_check_agent,
+        version_check_agent: flags.version_check_agent,
+    }
+}
+
+fn server_listen_addr(cli: &Cli) -> anyhow::Result<SocketAddr> {
+    if let Some(ref spec) = cli.adb_socket {
+        let stripped = spec.strip_prefix("tcp:").unwrap_or(spec);
+        let normalized = stripped.replace("localhost:", "127.0.0.1:");
+        if let Ok(addr) = normalized.parse::<SocketAddr>() {
+            return Ok(addr);
+        }
+    }
+    let host = if cli.listen_all { "0.0.0.0" } else { "127.0.0.1" };
+    let port = cli.adb_port.unwrap_or(5037);
+    Ok(format!("{host}:{port}").parse()?)
+}
+
+fn make_compat_pool(cli: &Cli, bind: SocketAddr) -> anyhow::Result<Arc<DevicePool>> {
+    let mode = parse_transport_mode(&cli.transport)?;
+    let mut addr = resolve_adb_server_addr(cli)?;
+    if addr.is_none() || addr.is_some_and(|a| a.port() == bind.port()) {
+        // Avoid self-recursion when the compatibility server itself owns the ADB server port.
+        addr = Some(SocketAddr::from(([127, 0, 0, 1], 0)));
+    }
+    Ok(Arc::new(DevicePool::new(mode, !cli.no_agent, addr)?))
+}
+
 fn resolve_adb_server_addr(cli: &Cli) -> anyhow::Result<Option<SocketAddr>> {
     if let Some(ref srv) = cli.adb_server {
         return Ok(Some(srv.parse::<SocketAddr>()?));
@@ -761,7 +849,10 @@ fn parse_transport_mode(s: &str) -> anyhow::Result<TransportMode> {
 }
 
 fn init_tracing(verbose: bool) {
-    let default_filter = if verbose { "debug" } else { "warn" };
+    let adb_trace = std::env::var("ADB_TRACE")
+        .ok()
+        .is_some_and(|v| !v.trim().is_empty());
+    let default_filter = if verbose || adb_trace { "debug" } else { "warn" };
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(default_filter));
     let _ = tracing_subscriber::fmt()
         .with_env_filter(filter)
