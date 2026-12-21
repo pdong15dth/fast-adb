@@ -49,6 +49,10 @@ impl Device {
         &self.transport
     }
 
+    pub async fn features(&self) -> Result<Vec<String>> {
+        self.transport.features().await
+    }
+
     pub async fn shell(&self, command: &str) -> Result<ShellResult> {
         let t0 = Instant::now();
         // Uu tien shell,v2,raw de tach stdout/stderr/exit_code chinh xac

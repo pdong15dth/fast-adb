@@ -152,6 +152,18 @@ impl AdbServerClient {
         .await
     }
 
+    pub async fn features(&self, serial: &str) -> Result<Vec<String>> {
+        let raw = self
+            .query_string(&format!("host-serial:{serial}:features"), Duration::from_secs(2))
+            .await?;
+        Ok(raw
+            .split(',')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(ToString::to_string)
+            .collect())
+    }
+
     pub async fn forward(
         &self,
         serial: &str,
@@ -317,5 +329,9 @@ impl DeviceTransport for AdbServerTransport {
 
     fn is_alive(&self) -> bool {
         true
+    }
+
+    fn features(&self) -> BoxFuture<'_, Result<Vec<String>>> {
+        Box::pin(async move { self.client.features(&self.serial).await })
     }
 }

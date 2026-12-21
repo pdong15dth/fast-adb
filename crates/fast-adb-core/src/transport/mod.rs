@@ -33,4 +33,21 @@ pub trait DeviceTransport: Send + Sync {
     fn reverse_registry(&self) -> Option<Arc<ReverseTargetRegistry>> {
         None
     }
+    fn features(&self) -> BoxFuture<'_, Result<Vec<String>>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+}
+
+pub fn parse_banner_features(banner: &str) -> Vec<String> {
+    banner
+        .split(';')
+        .find_map(|part| part.trim().strip_prefix("features="))
+        .map(|list| {
+            list.split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToString::to_string)
+                .collect()
+        })
+        .unwrap_or_default()
 }

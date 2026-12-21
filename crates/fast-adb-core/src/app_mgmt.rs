@@ -5,7 +5,7 @@
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 use std::path::PathBuf;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -32,6 +32,22 @@ pub struct InstallOptions {
     pub no_streaming: bool,
     #[serde(default)]
     pub abi: Option<String>,
+    #[serde(default)]
+    pub forward_lock: bool,
+    #[serde(default)]
+    pub sdcard: bool,
+    #[serde(default)]
+    pub streaming: bool,
+    #[serde(default)]
+    pub fastdeploy: bool,
+    #[serde(default)]
+    pub no_fastdeploy: bool,
+    #[serde(default)]
+    pub force_agent: bool,
+    #[serde(default)]
+    pub date_check_agent: bool,
+    #[serde(default)]
+    pub version_check_agent: bool,
 }
 
 impl InstallOptions {
@@ -51,6 +67,12 @@ impl InstallOptions {
         }
         if self.partial {
             flags.push("-p".to_string());
+        }
+        if self.forward_lock {
+            flags.push("-l".to_string());
+        }
+        if self.sdcard {
+            flags.push("-s".to_string());
         }
         if self.instant {
             flags.push("--instant".to_string());
@@ -72,13 +94,17 @@ pub async fn install_apk_streaming(
     let bytes = tokio::fs::read(apk_path).await?;
     let flags = opts.to_pm_flags().join(" ");
 
-    if !opts.no_streaming {
+    let use_streaming = opts.streaming || !opts.no_streaming;
+    if use_streaming {
         let cmd = format!("exec:cmd package install -S {} {flags}", bytes.len());
         if let Ok(mut stream) = device.transport().open_stream(&cmd).await {
             if stream.write_all(&bytes).await.is_ok() && stream.flush().await.is_ok() {
-                let _ = stream.shutdown().await;
                 let mut out = String::new();
-                let _ = stream.read_to_string(&mut out).await;
+                let _ = tokio::time::timeout(
+                    Duration::from_secs(120),
+                    stream.read_to_string(&mut out),
+                )
+                .await;
                 if out.contains("Success") {
                     return Ok(ShellResult {
                         stdout: out,
@@ -98,9 +124,12 @@ pub async fn install_apk_streaming(
         .unwrap_or_else(|| "fast-adb-install.apk".to_string());
     let remote = format!("/data/local/tmp/{name}");
     device.push(&remote, 0o100644, &bytes).await?;
-    let res = device
+    let mut res = device
         .shell(&format!("pm install {flags} \"{remote}\" && rm -f \"{remote}\""))
         .await?;
+    if !res.stdout.contains("Success") {
+        res.exit_code = 1;
+    }
     Ok(res)
 }
 
@@ -135,9 +164,10 @@ pub async fn install_multiple(
             let mut stream = device.transport().open_stream(&cmd).await?;
             stream.write_all(&bytes).await?;
             stream.flush().await?;
-            let _ = stream.shutdown().await;
             let mut out = String::new();
-            stream.read_to_string(&mut out).await?;
+            tokio::time::timeout(Duration::from_secs(120), stream.read_to_string(&mut out))
+                .await
+                .map_err(|_| CoreError::Timeout("install-write timed out".to_string()))??;
             if out.contains("Success") {
                 Ok(())
             } else {
@@ -156,6 +186,9 @@ pub async fn install_multiple(
     let mut commit = device
         .shell(&format!("cmd package install-commit {session_id}"))
         .await?;
+    if !commit.stdout.contains("Success") {
+        commit.exit_code = 1;
+    }
     commit.elapsed_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
     Ok(commit)
 }
@@ -199,9 +232,8 @@ pub async fn install_multi_package(
         let mut stream = device.transport().open_stream(&cmd).await?;
         stream.write_all(&bytes).await?;
         stream.flush().await?;
-        let _ = stream.shutdown().await;
         let mut out = String::new();
-        let _ = stream.read_to_string(&mut out).await;
+        let _ = tokio::time::timeout(Duration::from_secs(120), stream.read_to_string(&mut out)).await;
         child_ids.push(cid);
     }
 
@@ -212,6 +244,9 @@ pub async fn install_multi_package(
     let mut commit = device
         .shell(&format!("cmd package install-commit {parent_id}"))
         .await?;
+    if !commit.stdout.contains("Success") {
+        commit.exit_code = 1;
+    }
     commit.elapsed_ms = round2(t0.elapsed().as_secs_f64() * 1000.0);
     Ok(commit)
 }

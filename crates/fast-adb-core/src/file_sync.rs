@@ -1,7 +1,7 @@
 /**
  * [INPUT]: depends on fast_adb_protocol::sync, serde::{Deserialize, Serialize}, crate::device::Device
  * [OUTPUT]: provides PushOptions, PullOptions, TransferStats, push_paths, pull_paths, sync_product_out
- * [POS]: recursive file & partition transfer engine within fast-adb-core; implements `--sync`, `-n` dry-run, `-a` preserve mtime, and v2 LZ4/Brotli compression with v1 fallback
+ * [POS]: recursive file & partition transfer engine within fast-adb-core; implements `--sync`, `-n` dry-run, `-a` preserve mtime, and v2 LZ4/Brotli/Zstd compression with v1 fallback
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 use std::path::{Path, PathBuf};
@@ -50,7 +50,8 @@ pub async fn push_paths(
     opts: &PushOptions,
 ) -> Result<TransferStats> {
     let t0 = Instant::now();
-    let comp = SyncCompression::parse(&opts.compression);
+    let features = device.features().await.unwrap_or_default();
+    let comp = resolve_compression(&opts.compression, &features);
     let mut stats = TransferStats {
         dry_run: opts.dry_run,
         ..Default::default()
@@ -154,7 +155,8 @@ pub async fn pull_paths(
     opts: &PullOptions,
 ) -> Result<TransferStats> {
     let t0 = Instant::now();
-    let comp = SyncCompression::parse(&opts.compression);
+    let features = device.features().await.unwrap_or_default();
+    let comp = resolve_compression(&opts.compression, &features);
     let mut stats = TransferStats::default();
     let mut sync = device.transport().open_stream("sync:").await?;
     let multiple = remote_paths.len() > 1;
@@ -246,10 +248,14 @@ pub async fn sync_product_out(
     list_only: bool,
     dry_run: bool,
     compression: &str,
+    product_out: Option<&str>,
 ) -> Result<TransferStats> {
-    let out_dir = std::env::var("ANDROID_PRODUCT_OUT").map_err(|_| {
-        CoreError::InvalidArgument("ANDROID_PRODUCT_OUT environment variable is not set".to_string())
-    })?;
+    let out_dir = match product_out.filter(|p| !p.trim().is_empty()) {
+        Some(p) => p.to_string(),
+        None => std::env::var("ANDROID_PRODUCT_OUT").map_err(|_| {
+            CoreError::InvalidArgument("ANDROID_PRODUCT_OUT environment variable is not set".to_string())
+        })?,
+    };
     let root = PathBuf::from(out_dir);
     let partitions: Vec<&str> = match partition {
         "all" | "" => vec!["system", "vendor", "product", "system_ext", "odm", "oem", "data"],
@@ -299,8 +305,31 @@ fn collect_local_files(
     Ok(())
 }
 
-fn join_remote(base: &str, child: &str) -> String {
-    let b = base.trim_end_matches('/');
+fn resolve_compression(requested: &str, features: &[String]) -> SyncCompression {
+    let has = |f: &str| features.iter().any(|x| x == f);
+    if !has("sendrecv_v2") {
+        return SyncCompression::None;
+    }
+    match requested.trim().to_lowercase().as_str() {
+        "brotli" if has("sendrecv_v2_brotli") => SyncCompression::Brotli,
+        "lz4" if has("sendrecv_v2_lz4") => SyncCompression::Lz4,
+        "zstd" if has("sendrecv_v2_zstd") => SyncCompression::Zstd,
+        "any" => {
+            if has("sendrecv_v2_zstd") {
+                SyncCompression::Zstd
+            } else if has("sendrecv_v2_lz4") {
+                SyncCompression::Lz4
+            } else if has("sendrecv_v2_brotli") {
+                SyncCompression::Brotli
+            } else {
+                SyncCompression::None
+            }
+        }
+        _ => SyncCompression::None,
+    }
+}
+
+fn join_remote(base: &str, child: &str) -> String {    let b = base.trim_end_matches('/');
     let c = child.trim_start_matches('/');
     if b.is_empty() {
         format!("/{c}")

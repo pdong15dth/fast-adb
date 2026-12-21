@@ -5,7 +5,7 @@
  * [PROTOCOL]: Update this header on change, then check GEMINI.md
  */
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use fast_adb_protocol::{
     SIDELOAD_BLOCK_SIZE, SideloadStats, read_length_prefixed_string, run_sideload_stream,
@@ -17,10 +17,33 @@ use crate::device::Device;
 use crate::error::{CoreError, Result};
 
 async fn open_and_read_all(device: &Device, service: &str) -> Result<String> {
-    let mut stream = device.transport().open_stream(service).await?;
+    let mut stream = match device.transport().open_stream(service).await {
+        Ok(s) => s,
+        Err(e) if is_disconnect_error(&e) => return Ok(String::new()),
+        Err(e) => return Err(e),
+    };
     let mut out = String::new();
     let _ = tokio::time::timeout(Duration::from_secs(10), stream.read_to_string(&mut out)).await;
     Ok(out)
+}
+
+fn is_disconnect_error(e: &CoreError) -> bool {
+    if let CoreError::Io(io) = e {
+        if matches!(
+            io.kind(),
+            std::io::ErrorKind::UnexpectedEof
+                | std::io::ErrorKind::ConnectionReset
+                | std::io::ErrorKind::ConnectionAborted
+                | std::io::ErrorKind::BrokenPipe
+        ) {
+            return true;
+        }
+    }
+    let msg = e.to_string().to_lowercase();
+    msg.contains("early eof")
+        || msg.contains("connection reset")
+        || msg.contains("broken pipe")
+        || msg.contains("connection closed")
 }
 
 pub async fn reboot(device: &Device, target: &str) -> Result<String> {
@@ -33,19 +56,39 @@ pub async fn reboot(device: &Device, target: &str) -> Result<String> {
 }
 
 pub async fn root(device: &Device) -> Result<String> {
-    open_and_read_all(device, "root:").await
+    let out = open_and_read_all(device, "root:").await?;
+    if out.trim().is_empty() {
+        Ok("restarting adbd as root\n".to_string())
+    } else {
+        Ok(out)
+    }
 }
 
 pub async fn unroot(device: &Device) -> Result<String> {
-    open_and_read_all(device, "unroot:").await
+    let out = open_and_read_all(device, "unroot:").await?;
+    if out.trim().is_empty() {
+        Ok("restarting adbd as non root\n".to_string())
+    } else {
+        Ok(out)
+    }
 }
 
 pub async fn tcpip(device: &Device, port: u16) -> Result<String> {
-    open_and_read_all(device, &format!("tcpip:{port}")).await
+    let out = open_and_read_all(device, &format!("tcpip:{port}")).await?;
+    if out.trim().is_empty() {
+        Ok(format!("restarting in TCP mode port: {port}\n"))
+    } else {
+        Ok(out)
+    }
 }
 
 pub async fn usb_mode(device: &Device) -> Result<String> {
-    open_and_read_all(device, "usb:").await
+    let out = open_and_read_all(device, "usb:").await?;
+    if out.trim().is_empty() {
+        Ok("restarting in USB mode\n".to_string())
+    } else {
+        Ok(out)
+    }
 }
 
 pub async fn remount(device: &Device, auto_reboot: bool) -> Result<String> {
@@ -134,31 +177,43 @@ pub async fn emu_command(serial: &str, command: &str) -> Result<String> {
     .map_err(CoreError::Io)?;
     let _ = tcp.set_nodelay(true);
 
-    let mut banner = [0u8; 2048];
-    let _ = tokio::time::timeout(Duration::from_millis(300), tcp.read(&mut banner)).await;
+    let _banner = read_console_until_ok(&mut tcp, Duration::from_millis(800)).await;
 
     if let Some(token) = read_emulator_auth_token() {
         tcp.write_all(format!("auth {token}\r\n").as_bytes()).await?;
         tcp.flush().await?;
-        let _ = tokio::time::timeout(Duration::from_millis(250), tcp.read(&mut banner)).await;
+        let _ = read_console_until_ok(&mut tcp, Duration::from_millis(1500)).await;
     }
 
     tcp.write_all(format!("{command}\r\n").as_bytes()).await?;
     tcp.flush().await?;
 
-    let mut out = Vec::new();
-    let mut chunk = [0u8; 4096];
-    while let Ok(Ok(n)) = tokio::time::timeout(Duration::from_millis(400), tcp.read(&mut chunk)).await {
-        if n == 0 {
-            break;
-        }
-        out.extend_from_slice(&chunk[..n]);
-        if String::from_utf8_lossy(&out).contains("\nOK") {
-            break;
-        }
-    }
+    let out = read_console_until_ok(&mut tcp, Duration::from_millis(2500)).await;
     let _ = tcp.write_all(b"quit\r\n").await;
     Ok(String::from_utf8_lossy(&out).into_owned())
+}
+
+async fn read_console_until_ok(tcp: &mut TcpStream, timeout: Duration) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut chunk = [0u8; 4096];
+    let deadline = Instant::now() + timeout;
+    loop {
+        let left = deadline.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            break;
+        }
+        match tokio::time::timeout(left, tcp.read(&mut chunk)).await {
+            Ok(Ok(0)) | Err(_) => break,
+            Ok(Ok(n)) => {
+                out.extend_from_slice(&chunk[..n]);
+                if String::from_utf8_lossy(&out).contains("\nOK") {
+                    break;
+                }
+            }
+            Ok(Err(_)) => break,
+        }
+    }
+    out
 }
 
 fn read_emulator_auth_token() -> Option<String> {

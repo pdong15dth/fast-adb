@@ -197,4 +197,9 @@ impl DeviceTransport for DirectTcpTransport {
     fn reverse_registry(&self) -> Option<Arc<ReverseTargetRegistry>> {
         Some(self.mux.reverse_registry())
     }
+
+    fn features(&self) -> BoxFuture<'_, Result<Vec<String>>> {
+        let features = crate::transport::parse_banner_features(&self.banner);
+        Box::pin(async move { Ok(features) })
+    }
 }
