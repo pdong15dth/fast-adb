@@ -383,9 +383,10 @@ impl DaemonServer {
                 let list_only = p.get("list_only").and_then(|v| v.as_bool()).unwrap_or(false);
                 let dry_run = p.get("dry_run").and_then(|v| v.as_bool()).unwrap_or(false);
                 let comp = p.get("compression").and_then(|v| v.as_str()).unwrap_or("");
+                let product_out = p.get("product_out").and_then(|v| v.as_str());
                 let dev = self.pool.get_device(req.serial.as_deref()).await?;
                 Ok((
-                    serde_json::to_value(sync_product_out(&dev, partition, list_only, dry_run, comp).await?)?,
+                    serde_json::to_value(sync_product_out(&dev, partition, list_only, dry_run, comp, product_out).await?)?,
                     Vec::new(),
                 ))
             }

@@ -17,10 +17,13 @@ use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::Notify;
 use tracing::{debug, info};
 
+const ADB_FEATURES: &str = "cmd,stat_v2,ls_v2,fixed_push_mkdir,apex,abb,abb_exec,fixed_push_symlink_timestamp,remount_shell,track_app";
+
 pub struct AdbCompatServer {
     bind: SocketAddr,
     pool: Arc<DevicePool>,
     shutdown: Arc<Notify>,
+    one_device: Option<String>,
 }
 
 impl AdbCompatServer {
@@ -29,6 +32,22 @@ impl AdbCompatServer {
             bind,
             pool,
             shutdown: Arc::new(Notify::new()),
+            one_device: None,
+        }
+    }
+
+    pub fn with_one_device(mut self, one_device: Option<String>) -> Self {
+        self.one_device = one_device;
+        self
+    }
+
+    fn one_device_allows(&self, serial: &str) -> bool {
+        match self.one_device.as_deref() {
+            None => true,
+            Some(spec) if spec.eq_ignore_ascii_case("usb") => {
+                !serial.contains(':') && !serial.starts_with("emulator-")
+            }
+            Some(spec) => serial == spec,
         }
     }
 
@@ -58,6 +77,9 @@ impl AdbCompatServer {
         let list = self.pool.list_devices(true).await?;
         let mut body = String::new();
         for d in list {
+            if !self.one_device_allows(&d.serial) {
+                continue;
+            }
             if !long && d.state == "discovered" && !d.direct_reachable {
                 continue;
             }
@@ -92,6 +114,7 @@ impl AdbCompatServer {
         let cmd = read_smart_command(&mut stream).await?;
         match cmd.as_str() {
             "host:version" => write_okay_with_payload(&mut stream, "0029").await?,
+            "host:features" => write_okay_with_payload(&mut stream, ADB_FEATURES).await?,
             "host:kill" => {
                 write_okay(&mut stream).await?;
                 self.shutdown.notify_waiters();
@@ -183,6 +206,20 @@ impl AdbCompatServer {
                     Err(e) => write_fail(&mut stream, &e.to_string()).await?,
                 }
             }
+            c if c.starts_with("host:wait-for-") => {
+                let (transport, state) = parse_wait_for(&c["host:wait-for-".len()..]);
+                match self
+                    .pool
+                    .wait_for_device(None, transport, state, Duration::from_secs(3600))
+                    .await
+                {
+                    Ok(_) => {
+                        write_okay(&mut stream).await?;
+                        write_okay(&mut stream).await?;
+                    }
+                    Err(e) => write_fail(&mut stream, &e.to_string()).await?,
+                }
+            }
             c if c.starts_with("host-serial:") => {
                 self.handle_host_serial(&mut stream, &c["host-serial:".len()..])
                     .await?;
@@ -191,9 +228,21 @@ impl AdbCompatServer {
                 || c == "host:transport-any"
                 || c == "host:transport-usb"
                 || c == "host:transport-local"
-                || c.starts_with("host:transport-id:") =>
+                || c.starts_with("host:transport-id:")
+                || c.starts_with("host:tport:") =>
             {
-                let sel = if c == "host:transport-any" {
+                let is_tport = c.starts_with("host:tport:");
+                let sel = if let Some(rest) = c.strip_prefix("host:tport:") {
+                    if let Some(ser) = rest.strip_prefix("serial:") {
+                        DeviceSelector::Serial(ser.to_string())
+                    } else if rest == "usb" {
+                        DeviceSelector::UsbOnly
+                    } else if rest == "local" {
+                        DeviceSelector::EmulatorOnly
+                    } else {
+                        DeviceSelector::Default
+                    }
+                } else if c == "host:transport-any" {
                     DeviceSelector::Default
                 } else if c == "host:transport-usb" {
                     DeviceSelector::UsbOnly
@@ -204,13 +253,25 @@ impl AdbCompatServer {
                 } else {
                     DeviceSelector::Serial(c["host:transport:".len()..].to_string())
                 };
-                let serial = match self.pool.resolve_selector(&sel).await {
-                    Ok(s) => s,
-                    Err(e) => {
-                        write_fail(&mut stream, &e.to_string()).await?;
+                let resolved = if let DeviceSelector::TransportId(id) = sel {
+                    let list = self.pool.list_devices(false).await.unwrap_or_default();
+                    list.into_iter()
+                        .find(|d| compat_transport_id(&d.serial, d.transport_id) == id as u64)
+                        .map(|d| d.serial)
+                } else {
+                    self.pool.resolve_selector(&sel).await.ok()
+                };
+                let serial = match resolved {
+                    Some(s) => s,
+                    None => {
+                        write_fail(&mut stream, "device not found").await?;
                         return Ok(());
                     }
                 };
+                if !self.one_device_allows(&serial) {
+                    write_fail(&mut stream, "device not allowed by --one-device").await?;
+                    return Ok(());
+                }
                 let dev = match self.pool.get_device(Some(&serial)).await {
                     Ok(d) => d,
                     Err(e) => {
@@ -219,6 +280,18 @@ impl AdbCompatServer {
                     }
                 };
                 write_okay(&mut stream).await?;
+                if is_tport {
+                    let tid = self
+                        .pool
+                        .list_devices(false)
+                        .await
+                        .ok()
+                        .and_then(|list| list.into_iter().find(|d| d.serial == serial).and_then(|d| d.transport_id))
+                        .map(|v| v as u64)
+                        .unwrap_or_else(|| compat_transport_id(&serial, None));
+                    stream.write_all(&tid.to_le_bytes()).await?;
+                    let _ = stream.flush().await;
+                }
                 let service = read_smart_command(&mut stream).await?;
                 match dev.transport().open_stream(&service).await {
                     Ok(mut upstream) => {
@@ -234,13 +307,41 @@ impl AdbCompatServer {
     }
 
     async fn handle_host_serial(&self, stream: &mut TcpStream, rest: &str) -> anyhow::Result<()> {
-        let Some((serial, sub)) = rest.split_once(':') else {
+        let Some((serial, sub)) = split_host_serial(rest) else {
             write_fail(stream, "invalid host-serial syntax").await?;
             return Ok(());
         };
+        if !self.one_device_allows(serial) {
+            write_fail(stream, "device not allowed by --one-device").await?;
+            return Ok(());
+        }
         match sub {
-            "get-state" => write_okay_with_payload(stream, "device").await?,
+            "features" => write_okay_with_payload(stream, ADB_FEATURES).await?,
+            "get-state" => {
+                let state = self
+                    .pool
+                    .list_devices(false)
+                    .await
+                    .ok()
+                    .and_then(|list| list.into_iter().find(|d| d.serial == serial).map(|d| d.state))
+                    .unwrap_or_else(|| "device".to_string());
+                write_okay_with_payload(stream, &state).await?;
+            }
             "get-serialno" => write_okay_with_payload(stream, serial).await?,
+            s if s.starts_with("wait-for-") => {
+                let (transport, state) = parse_wait_for(&s["wait-for-".len()..]);
+                match self
+                    .pool
+                    .wait_for_device(Some(serial), transport, state, Duration::from_secs(3600))
+                    .await
+                {
+                    Ok(_) => {
+                        write_okay(stream).await?;
+                        write_okay(stream).await?;
+                    }
+                    Err(e) => write_fail(stream, &e.to_string()).await?,
+                }
+            }
             "get-devpath" => match self.pool.get_device(Some(serial)).await {
                 Ok(dev) => {
                     let dp = dev.transport().endpoint().unwrap_or("unknown");
@@ -293,4 +394,52 @@ impl AdbCompatServer {
         }
         Ok(())
     }
+}
+
+fn parse_wait_for(spec: &str) -> (&str, &str) {
+    let (transport, state) = match spec.split_once('-') {
+        Some((t, s)) if matches!(t, "usb" | "local" | "any") => (t, s),
+        _ => ("any", spec),
+    };
+    (transport, state)
+}
+
+fn split_host_serial(rest: &str) -> Option<(&str, &str)> {
+    const EXACT_OPS: &[&str] = &[
+        ":features",
+        ":get-state",
+        ":get-serialno",
+        ":get-devpath",
+        ":killforward-all",
+        ":reconnect",
+        ":attach",
+        ":detach",
+    ];
+    for marker in EXACT_OPS {
+        if let Some(idx) = rest.rfind(marker)
+            && idx > 0
+        {
+            return Some((&rest[..idx], &rest[idx + 1..]));
+        }
+    }
+    for marker in [":forward:", ":killforward:", ":wait-for-"] {
+        if let Some(idx) = rest.rfind(marker)
+            && idx > 0
+        {
+            return Some((&rest[..idx], &rest[idx + 1..]));
+        }
+    }
+    rest.split_once(':')
+}
+
+fn compat_transport_id(serial: &str, transport_id: Option<u32>) -> u64 {
+    if let Some(tid) = transport_id {
+        return tid as u64;
+    }
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in serial.as_bytes() {
+        hash ^= *b as u64;
+        hash = hash.wrapping_mul(0x1000_0000_01b3);
+    }
+    hash | 1
 }
