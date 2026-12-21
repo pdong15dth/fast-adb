@@ -9,8 +9,8 @@ crates/fast-adb-core/ - Multi-transport engine, Windows emulator auto-discovery,
 crates/fast-adb-daemon/ - Persistent local IPC daemon, pure-Rust ADB-compatible smart-socket server, HTTP/WebSocket API, and MCP JSON-RPC 2.0 server
 crates/fast-adb-cli/ - `fast-adb` CLI binary, daemon auto-launcher, and stock `adb.exe` vs `fast-adb` benchmark runner
 benchmarks/ - Reproducible comparison script (`run_comparison.ps1`), JSON/Markdown reports, side-by-side proof video (`comparison_old_vs_new.mp4`), raw old/new video pair (`workflow_old_adb.mp4`, `workflow_fast_adb.mp4`), and per-device fair results (`results/`)
-docs/ - Architecture (`ARCHITECTURE.md`), compatibility matrix (`COMPATIBILITY.md`), banner SVG and demo GIFs (`assets/`)
-examples/ - MCP config (`mcp-config.json`), HTTP API script (`http-api.sh`) and PowerShell agent workflow (`agent-workflow.ps1`)
+docs/ - Architecture (`ARCHITECTURE.md`), compatibility matrix (`COMPATIBILITY.md`), AI agent quick setup prompts (`AI-AGENT-SETUP.md`), banner SVG and demo GIFs (`assets/`)
+examples/ - MCP config (`mcp-config.json`), agent bootstrap (`agent-quickstart.ps1`), HTTP API script (`http-api.sh`) and PowerShell agent workflow (`agent-workflow.ps1`)
 .github/workflows/ - CI (`ci.yml`) and tagged GitHub Release (`release.yml`) pipelines
 LICENSE - MIT license
 </directory>

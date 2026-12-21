@@ -110,6 +110,13 @@ adb -P 5038 -s emulator-5554 shell echo hello
 
 ## AI Agent API
 
+> **Quick setup for AI agents:** copy-paste prompts for MCP, HTTP API and CLI + bootstrap script → [`docs/AI-AGENT-SETUP.md`](docs/AI-AGENT-SETUP.md) · [`examples/agent-quickstart.ps1`](examples/agent-quickstart.ps1)
+
+```powershell
+# One-shot bootstrap: downloads latest release, verifies SHA256, smoke-tests device and prints MCP config
+powershell -ExecutionPolicy Bypass -File .\examples\agent-quickstart.ps1
+```
+
 ### MCP server (22 tools)
 
 Copy [`examples/mcp-config.json`](examples/mcp-config.json) into your MCP client config:
